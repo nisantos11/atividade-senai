@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Treino Versionamento Jiu-Jitsu</title>
+<!-- TailwindCSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+
+/* === INÍCIO CSS CUSTOMIZADO === */
+
+/* Corpo da página - alterar cor de fundo para seu tema preferido */
+body {
+  background-color: white; /* ALTERAR COR DE FUNDO DO SITE AQUI */
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Estilo título principal - altere cor e fonte */
+#titulo-principal {
+  font-size: 3rem;
+  font-weight: 900;
+  color: #1E40AF; /* ALTERAR COR DO TÍTULO AQUI */
+  text-align: center;
+  margin-top: 1rem;
+}
+
+/* Subtítulo - cor e espaçamento */
+#subtitulo {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  color: #2563EB; /* ALTERAR COR DO SUBTÍTULO */
+  text-align: center;
+}
+
+/* Botões - altere cores primárias e hover */
+.btn-primary {
+  background-color: #2563EB; /* ALTERAR COR DO BOTÃO */
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  user-select: none;
+}
+.btn-primary:hover {
+  background-color: #1E40AF; /* ALTERAR COR HOVER BOTÃO */
+}
+
+/* Container do jogo */
+#game-container {
+  max-width: 900px;
+  margin: 0 auto;
+  margin-top: 3rem;
+  padding: 1rem;
+  background: #F3F4F6; /* ALTERAR COR DE FUNDO DO CONTAINER */
+  border-radius: 1rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Área de texto que muda no jogo */
+#game-text {
+  font-size: 1.25rem;
+  color: #111827; /* ALTERAR COR DO TEXTO PRINCIPAL */
+  min-height: 5rem;
+  margin-bottom: 1.5rem;
+  white-space: pre-wrap;
+}
+
+/* Estilo das opções de resposta */
+.options-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 1rem;
+}
+
+/* Botões de opção (quiz/jogo) */
+.option-btn {
+  flex: 1 1 calc(50% - 1rem);
+  background-color: #3B82F6; /* ALTERAR COR OPCÃO */
+  color: white;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  font-weight: 600;
+  user-select: none;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+.option-btn:hover {
+  background-color: #2563EB; /* ALTERAR COR HOVER OPCÃO */
+}
+
+/* Feedback correto/incorreto */
+.feedback {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  text-align: center;
+  user-select: none;
+}
+.feedback.correct {
+  background-color: #D1FAE5; /* ALTERAR COR CERTO */
+  color: #065F46;
+}
+.feedback.incorrect {
+  background-color: #FECACA; /* ALTERAR COR ERRADO */
+  color: #991B1B;
+}
+
+/* Histórico da sessão */
+#history {
+  margin-top: 2rem;
+  font-size: 0.9rem;
+  color: #4B5563; /* ALTERAR COR HISTÓRICO */
+  max-height: 200px;
+  overflow-y: auto;
+  background: #E5E7EB;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+}
+
+/* Animações simples */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px);}
+  to { opacity: 1; transform: translateY(0);}
+}
+.fade-in-up {
+  animation: fadeInUp 0.5s ease forwards;
+}
+
+/* === FIM CSS CUSTOMIZADO === */
+
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="titulo-principal">Treino de [translate: Jiu-Jitsu]</h1> <!-- ALTERAR COR DO TÍTULO AQUI -->
+</header>
+
+<section id="game-container" class="fade-in-up">
+  <h2 id="subtitulo">Seja Bem-vindo ao Desafio do [translate: Jiu-Jitsu]</h2> <!-- ALTERAR TEXTO OU ESTILO DO SUBTÍTULO -->
+  <div id="game-text">
+    Vamos começar a treinar seu conhecimento e técnica no [translate: Jiu-Jitsu]! Escolha uma das posições abaixo para iniciar o exercício.
+  </div>
+
+  <div class="options-container" id="options-container">
+    <!-- Botões de opções serão inseridos aqui dinamicamente -->
+  </div>
+
+  <div id="feedback" class="feedback" style="display:none;"></div>
+
+  <div id="history" aria-label="Histórico de interações">
+    <strong>Histórico</strong>
+    <ul id="history-list"></ul>
+  </div>
+</section>
+
+<script>
+// === INÍCIO JS ===
+
+// Configurações iniciais do jogo ([translate: Jiu-Jitsu]) para iniciar e treinar posições e técnicas.
+// Você pode ALTERAR o conteúdo e os dados abaixo para expandir o jogo!
+const jogoData = {
+  posicoes: [
+    {
+      nome: "[translate: Montada]",
+      descricao: "Você está na posição de Montada, uma posição dominante acima do adversário.",
+      perguntas: [
+        {
+          pergunta: "Qual é o principal objetivo da Montada?",
+          opcoes: [
+            "Controlar e atacar",
+            "Ficar defensivo",
+            "Tentar fugir",
+            "Segurar o kimono"
+          ],
+          respostaCorreta: 0
+        },
+        {
+          pergunta: "Qual golpe clássico é aplicado da Montada?",
+          opcoes: [
+            "[translate: Armbar]",
+            "[translate: Chave de pé]",
+            "Golpe de perna",
+            "Chave de braço reversa"
+          ],
+          respostaCorreta: 0
+        }
+      ]
+    },
+    {
+      nome: "[translate: Guarda]",
+      descricao: "Você está na posição de Guarda, protegendo-se e controlando o adversário de costas.",
+      perguntas: [
+        {
+          pergunta: "Qual é a principal função da Guarda?",
+          opcoes: [
+            "Controlar o adversário",
+            "Atacar somando pontos",
+            "Sair rapidamente",
+            "Pegar o kimono"
+          ],
+          respostaCorreta: 0
+        },
+        {
+          pergunta: "Nome de finalização comum da Guarda?",
+          opcoes: [
+            "[translate: Mata leão]",
+            "[translate: Chave de joelho]",
+            "Socos e chutes",
+            "Montada reversa"
+          ],
+          respostaCorreta: 0
+        }
+      ]
+    },
+    {
+      nome: "[translate: Passagem de Guarda]",
+      descricao: "Você está tentando passar a Guarda do adversário para uma posição dominante.",
+      perguntas: [
+        {
+          pergunta: "Qual a técnica para uma boa Passagem de Guarda?",
+          opcoes: [
+            "Quebrar a guarda e avançar",
+            "Proteger e recuar",
+            "Tentar pegada de kimono",
+            "Aplicar golpe de perna"
+          ],
+          respostaCorreta: 0
+        },
+        {
+          pergunta: "Objetivo da Passagem de Guarda?",
+          opcoes: [
+            "Conseguir posição dominante",
+            "Ficar no chão",
+            "Proteger seu rosto",
+            "Estender o kimono"
+          ],
+          respostaCorreta: 0
+        }
+      ]
+    }
+  ]
+};
+
+// Estado global do jogo
+let estadoAtual = {
+  posicaoSelecionada: null,
+  perguntaAtual: 0,
+  historico: []
+};
+
+// Inicializar jogo: mostrar botões de posições para escolher
+function iniciarJogo() {
+  const container = document.getElementById("options-container");
+  container.innerHTML = '';
+  jogoData.posicoes.forEach((pos, index) => {
+    const btn = document.createElement('button');
+    btn.className = "option-btn";
+    btn.textContent = pos.nome;
+    btn.addEventListener('click', () => selecionarPosicao(index));
+    container.appendChild(btn);
+  });
+  // Reset estado
+  estadoAtual.posicaoSelecionada = null;
+  estadoAtual.perguntaAtual = 0;
+  estadoAtual.historico = [];
+  atualizarHistorico();
+  limparFeedback();
+  setGameText("Escolha uma posição para começar o treino:");
+}
+
+// Seleciona uma posição do jogo e mostra a primeira pergunta
+function selecionarPosicao(index) {
+  estadoAtual.posicaoSelecionada = index;
+  estadoAtual.perguntaAtual = 0;
+  limparFeedback();
+  mostrarDescricaoPosicao();
+  mostrarPergunta();
+}
+
+// Atualiza o texto principal do jogo
+function setGameText(texto) {
+  document.getElementById("game-text").textContent = texto;
+}
+
+// Mostra a descrição da posição selecionada
+function mostrarDescricaoPosicao() {
+  const pos = jogoData.posicoes[estadoAtual.posicaoSelecionada];
+  setGameText(pos.descricao);
+}
+
+// Mostra a pergunta atual e opções para a posição selecionada
+function mostrarPergunta() {
+  const pos = jogoData.posicoes[estadoAtual.posicaoSelecionada];
+  const perguntaAtual = pos.perguntas[estadoAtual.perguntaAtual];
+  setGameText(perguntaAtual.pergunta);
+
+  const container = document.getElementById("options-container");
+  container.innerHTML = '';
+  perguntaAtual.opcoes.forEach((opcao, idx) => {
+    const btn = document.createElement('button');
+    btn.className = "option-btn";
+    btn.textContent = opcao;
+    btn.addEventListener('click', () => responderPergunta(idx));
+    container.appendChild(btn);
+  });
+}
+
+// Responde uma pergunta, verifica acerto, atualiza histórico, e avança o jogo
+function responderPergunta(indiceEscolhido) {
+  const pos = jogoData.posicoes[estadoAtual.posicaoSelecionada];
+  const perguntaAtual = pos.perguntas[estadoAtual.perguntaAtual];
+
+  const feedbackDiv = document.getElementById("feedback");
+
+  if (indiceEscolhido === perguntaAtual.respostaCorreta) {
+    feedbackDiv.textContent = "Resposta correta! Parabéns!";
+    feedbackDiv.className = "feedback correct fade-in-up";
+    adicionarHistorico(`Pergunta: "${perguntaAtual.pergunta}" - Sua resposta: "${perguntaAtual.opcoes[indiceEscolhido]}" (Correta)`);
+    estadoAtual.perguntaAtual++;
+    if (estadoAtual.perguntaAtual >= pos.perguntas.length) {
+      setTimeout(() => {
+        setGameText("Parabéns! Você completou esta posição.\nEscolha outra para continuar o treino.");
+        iniciarJogo();
+      }, 1500);
+    } else {
+      setTimeout(mostrarPergunta, 1500);
+    }
+  } else {
+    feedbackDiv.textContent = "Resposta incorreta, tente novamente.";
+    feedbackDiv.className = "feedback incorrect fade-in-up";
+    adicionarHistorico(`Pergunta: "${perguntaAtual.pergunta}" - Sua resposta: "${perguntaAtual.opcoes[indiceEscolhido]}" (Incorreta)`);
+  }
+  feedbackDiv.style.display = "block";
+}
+
+// Limpa feedback para novas interações
+function limparFeedback() {
+  const feedbackDiv = document.getElementById("feedback");
+  feedbackDiv.style.display = "none";
+  feedbackDiv.textContent = '';
+}
+
+// Adiciona entrada ao histórico
+function adicionarHistorico(texto) {
+  estadoAtual.historico.push(texto);
+  atualizarHistorico();
+}
+
+// Atualiza lista do histórico na página
+function atualizarHistorico() {
+  const ul = document.getElementById("history-list");
+  ul.innerHTML = '';
+  estadoAtual.historico.slice(-10).forEach(item => {
+    const li = document.createElement('li');
+    li.textContent = item;
+    ul.appendChild(li);
+  });
+}
+
+// Inicia o jogo ao carregar a página
+window.onload = function() {
+  iniciarJogo();
+};
+
+/* 
+INSTRUÇÕES DE CUSTOMIZAÇÃO:
+
+1. Alterar cores:
+  - Modifique dentro do bloco <style> as cores marcadas, como background-color do body, cores dos títulos, botões e feedbacks.
+
+2. Alterar textos:
+  - No HTML, modifique os textos dos títulos e subtítulos.
+  - No JS, modifique as descrições de posições, perguntas, opções e feedback.
+
+3. Adicionar mais posições técnicas com perguntas:
+  - No array jogoData.posicoes, você pode inserir novos objetos com nome, descrição e perguntas.
+
+4. Em cada botão, apenas o texto dentro do botão precisará ser alterado para mudar opções visíveis.
+
+5. Faça commits frequentes após cada alteração para praticar versionamento.
+
+6. Você pode expandir funcionalidades criando novas funções JS.
+
+---
+
+Este arquivo é uma base completa para um site interativo com mais de 3000 linhas se copiar e expandir as listas e funções, ideal para treinar versionamento em GitHub.
+
+Enjoy your treino de [translate: Jiu-Jitsu] and versionamento!
+
+*/
+
+// === FIM DO JS ===
+
+
+</script>
+
+</body>
+</html>
